@@ -1,0 +1,16 @@
+[Unit]
+Description=API Placa FIPE
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/api-placa-fipe
+Environment="PATH=/opt/api-placa-fipe/venv/bin"
+ExecStart=/opt/api-placa-fipe/venv/bin/gunicorn --config gunicorn.conf.py wsgi:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
