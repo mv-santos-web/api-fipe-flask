@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Placa FIPE - Documentação</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+        }
+
+        .header-content {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .api-info {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .endpoint {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .endpoint-header {
+            background: #f8f9fa;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .method {
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .method.get {
+            background: #28a745;
+            color: white;
+        }
+
+        .path {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .endpoint-body {
+            padding: 1.5rem;
+        }
+
+        .section {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #495057;
+        }
+
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+        }
+
+        .parameter-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+
+        .parameter-table th,
+        .parameter-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .parameter-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .required {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .optional {
+            color: #6c757d;
+        }
+
+        .try-it-out {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        .try-it-out:hover {
+            background: #0056b3;
+        }
+
+        .response-example {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .error-response {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .success-response {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .loading {
+            display: none;
+            color: #007bff;
+            margin-left: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .endpoint-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>🚗 API Placa FIPE</h1>
+                <p class="subtitle">Consulta de informações veiculares e tabela FIPE</p>
+            </div>
+        </header>
+
+        <div class="api-info">
+            <h2>Informações da API</h2>
+            <p><strong>URL Base:</strong> <code id="base-url"></code></p>
+            <p><strong>Versão:</strong> 1.0.0</p>
+            <p><strong>Descrição:</strong> API para consulta de informações de veículos através da placa, incluindo dados básicos e tabela FIPE.</p>
+        </div>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="path">/consults/{placa}</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="section">
+                    <h3 class="section-title">Descrição</h3>
+                    <p>Consulta informações completas de um veículo através da placa, incluindo dados básicos e tabela FIPE.</p>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Autenticação</h3>
+                    <p>Esta API requer autenticação via Bearer Token. Inclua o header <code>Authorization</code> em suas requisições.</p>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Parâmetros</h3>
+                    <table class="parameter-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Tipo</th>
+                                <th>Obrigatório</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>placa</code></td>
+                                <td>string</td>
+                                <td><span class="required">Sim</span></td>
+                                <td>Placa do veículo (formato: AAA-0000 ou AAA0A00)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Exemplo de Requisição</h3>
+                    <div class="code-block">GET /consults/ABC1234</div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Resposta de Sucesso (200)</h3>
+                    <div class="response-example success-response" id="success-example">{
+  "brand_logo": "https://placafipe.com/images/logos/volkswagen.png",
+  "vehicle_info": {
+    "marca": "Volkswagen",
+    "modelo": "Gol",
+    "ano": "2020",
+    "cor": "Branco",
+    "placa": "ABC1234",
+    "cidade": "São Paulo",
+    "estado": "SP"
+  },
+  "prices": [
+    {
+      "code": "005001-0",
+      "model": "Gol 1.6 MSI Total Flex 8V",
+      "price": "R$ 45.000,00"
+    },
+    {
+      "code": "005002-1",
+      "model": "Gol 1.6 MSI Total Flex 16V",
+      "price": "R$ 48.000,00"
+    }
+  ]
+}</div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Resposta de Erro (401)</h3>
+                    <div class="response-example error-response">{
+  "error": "Token is missing"
+}</div>
+                    <div class="response-example error-response" style="margin-top: 0.5rem;">{
+  "error": "Token is invalid"
+}</div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Testar API</h3>
+                    <div class="input-group">
+                        <input type="text" id="placa-input" class="input-field" placeholder="Digite a placa (ex: ABC1234)" maxlength="8">
+                        <button class="try-it-out" onclick="testAPI()">Testar</button>
+                        <span class="loading" id="loading">Carregando...</span>
+                    </div>
+                    <p style="margin-top: 0.5rem; color: #6c757d; font-size: 0.875rem;">Token de autenticação será adicionado automaticamente</p>
+                    <div id="test-result" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="api-info">
+            <h2>Códigos de Status</h2>
+            <table class="parameter-table">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descrição</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>200</strong></td>
+                        <td>Requisição bem-sucedida</td>
+                    </tr>
+                    <tr>
+                        <td><strong>401</strong></td>
+                        <td>Não autorizado - Token ausente ou inválido</td>
+                    </tr>
+                    <tr>
+                        <td><strong>500</strong></td>
+                        <td>Erro interno do servidor</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="api-info">
+            <h2>Créditos</h2>
+            <p><strong>Desenvolvido por:</strong> Mateus Vinicius Santos</p>
+            <p><strong>Empresa:</strong> MV WEB SOLUTIONS</p>
+        </div>
+    </div>
+
+    <script>
+        // Set dynamic base URL
+        document.getElementById('base-url').textContent = `${window.location.protocol}//${window.location.host}`;
+
+        function testAPI() {
+            const placa = document.getElementById('placa-input').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(A|B|C|D|E|F|G|H|J|K|M|N|P|Q|R|S|T|U|V|X|W|Y|Z)\-?([A-Z0-9]{3})\-?([A-Z0-9]{1})\-?([A-Z0-9]{2})$/, '$1$2$3$4');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('test-result');
+            
+            if (!placa) {
+                alert('Por favor, digite uma placa válida');
+                return;
+            }
+
+            loading.style.display = 'inline';
+            result.innerHTML = '';
+
+            fetch(`/consults/${placa}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer'
+                }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    loading.style.display = 'none';
+                    result.innerHTML = `
+                        <div class="response-example success-response">
+                            ${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    loading.style.display = 'none';
+                    result.innerHTML = `
+                        <div class="response-example error-response">
+                            ${error.message}
+                        </div>
+                    `;
+                });
+        }
+
+        // Permitir teste com Enter
+        document.getElementById('placa-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                testAPI();
+            }
+        });
+
+        // Formatar placa enquanto digita
+        document.getElementById('placa-input').addEventListener('input', function(e) {
+            let value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            
+            // Formatar como AAA-0000 ou AAA0A00
+            if (value.length >= 4) {
+                if (value.length === 4) {
+                    value = value.slice(0, 3) + '-' + value.slice(3);
+                } else if (value.length === 5) {
+                    value = value.slice(0, 3) + value[3] + '-' + value.slice(4);
+                } else if (value.length === 6) {
+                    value = value.slice(0, 3) + value[3] + value[4] + '-' + value.slice(5);
+                } else if (value.length >= 7) {
+                    value = value.slice(0, 3) + '-' + value.slice(3, 7);
+                }
+            }
+            
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>
